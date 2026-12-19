@@ -96,9 +96,10 @@ class PreferenceDataCollatorWithPadding:
                 raise ValueError(f"Unknown truncation mode: {self.truncation_mode}")
 
         # if that's still too long, truncate the response
-        if len(prompt_tokens["input_ids"]) + longer_response_length > self.max_length:
-            chosen_tokens = {k: v[: self.max_length - self.max_prompt_length] for k, v in chosen_tokens.items()}
-            rejected_tokens = {k: v[: self.max_length - self.max_prompt_length] for k, v in rejected_tokens.items()}
+        response_budget = self.max_length - len(prompt_tokens["input_ids"])
+        if longer_response_length > response_budget:
+            chosen_tokens = {key: values[:response_budget] for key, values in chosen_tokens.items()}
+            rejected_tokens = {key: values[:response_budget] for key, values in rejected_tokens.items()}
 
         # Create labels
         chosen_sequence_tokens = {k: prompt_tokens[k] + chosen_tokens[k] for k in chosen_tokens}
